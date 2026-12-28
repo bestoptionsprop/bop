@@ -114,6 +114,13 @@ h1 .wi{display:inline-block}
 .prog-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:14px;color:var(--muted)}
 .prog-top>span{white-space:nowrap}
 .prog-top b{font-weight:500;color:var(--text)}
+.rwd{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rwd li{border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:10px 10px 9px;background:rgba(255,255,255,.02);transition:border-color .4s,background .4s}
+.t-n{display:block;font-size:12px;color:var(--muted)}.t-n:after{content:" referrals"}
+.t-l{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:var(--text)}
+.rwd li.on{border-color:rgba(61,214,140,.55);background:rgba(61,214,140,.08)}
+.rwd li.on .t-n{color:#3DD68C}.rwd li.on .t-n:after{content:" · unlocked"}
+.rwd li.next{border-color:rgba(26,140,255,.45)}
 .bar{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px}
 .bar i{height:6px;border-radius:3px;background:#1E2535;box-shadow:inset 0 1px 1px rgba(0,0,0,.5)}
 .ref{display:flex;gap:8px;padding:5px;border-radius:12px;background:var(--ink);box-shadow:inset 0 0 0 1px var(--rule-2),inset 0 2px 6px rgba(0,0,0,.5)}
@@ -550,7 +557,12 @@ h1 .zero.z2{animation-delay:1.85s}
           <div class="spot-row"><div class="spot num" id="spot">#&#8212;</div><span class="spot-lbl">in line</span></div>
           <p class="around num stag" style="--i:0"><span class="nw"><b id="ahead">&#8212;</b> ahead of you &#183;</span> <span class="nw"><b id="behind">&#8212;</b> behind you</span></p>
           <p class="move stag" style="--i:1">Every friend who joins with your link puts you ahead of everyone with fewer referrals.</p>
-          <div class="prog stag" style="--i:2"><div class="prog-top"><span>More referrals, earlier access</span><span class="num">Your referrals: <b id="refs">0</b></span></div></div>
+          <div class="prog stag" style="--i:2"><div class="prog-top"><span>More referrals, earlier access</span><span class="num">Your referrals: <b id="refs">0</b></span></div>
+            <ol class="rwd" id="tiers">
+              <li data-n="5"><span class="t-n num">5</span><span class="t-l">Free evaluation</span></li>
+              <li data-n="10"><span class="t-n num">10</span><span class="t-l">Free activation</span></li>
+              <li data-n="20"><span class="t-n num">20</span><span class="t-l">Free evals for a year</span></li>
+            </ol></div>
           <div class="ref stag" style="--i:3">
             <output id="ref-link" class="num">bestoptionsprop.com</output>
             <button class="btn" type="button" id="copy"><svg class="copy-ic" viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="m3.5 8.5 3 3 6-7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Copy</span></button>
@@ -630,6 +642,7 @@ h1 .zero.z2{animation-delay:1.85s}
       <ol>
         <li><b>Line order.</b> Your spot is set when you verify your email. Access opens in line order, in batches.</li>
         <li><b>Referrals.</b> A referral counts when someone joins with your link and verifies their email. The line is ordered by verified referrals: everyone with more referrals is ahead of everyone with fewer. When you get a new referral, you move to the back of the group with that many referrals. Within a group, whoever got there first goes first. One person, one spot. Self-referrals, duplicate accounts and automated sign-ups don’t count and may be removed.</li>
+        <li><b>Referral rewards.</b> 5 verified referrals: your first evaluation is free. 10: free activation on your first funded account. 20: one free evaluation each month for 12 months after launch. Rewards stack, are limited to one per person, and are given once you sign up for the platform.</li>
         <li><b>Early perks.</b> Perks for early signups are described in your welcome email. They apply to the simulated program only and have no cash value.</li>
         <li><b>Changes.</b> We may change, pause or end the waitlist or these terms. Changes will be posted on this page.</li>
         <li><b>Your email.</b> We use your email to hold your spot, verify referrals and send launch updates. We don’t sell it, and you can unsubscribe at any time.</li>
@@ -668,7 +681,7 @@ h1 .zero.z2{animation-delay:1.85s}
   var link=SITE,msg='';
   function setShare(code){
     link=SITE+'/?r='+code;
-    msg="Prop firms charge you $0.65 a contract on trades that never even hit a real market.\n\nBestOptionsProp charges $0. The first $0 commission options prop firm.\n\nGet in early: "+link;
+    msg="Why are prop firms charging commission on simulated trades? No real order, no real fee. BestOptionsProp is $0 commission. Get in early with my link: "+link;
     $('#ref-link').textContent=link.replace('https://','');
     $('#share-x').href='https://x.com/intent/post?text='+encodeURIComponent(msg);
     $('#share-sms').href='sms:?&body='+encodeURIComponent(msg);
@@ -677,7 +690,7 @@ h1 .zero.z2{animation-delay:1.85s}
   function fill(s){
     $('#spot').textContent='#'+fmt(s.position);$('#spot').setAttribute('aria-label','Your spot: '+fmt(s.position));
     $('#ahead').textContent=fmt(s.position-1);$('#behind').textContent=fmt(Math.max(0,s.total-s.position));
-    $('#refs').textContent=fmt(s.referrals);setShare(s.code);
+    $('#refs').textContent=fmt(s.referrals);setShare(s.code);var nx=0;$$('#tiers li').forEach(function(li){var n=+li.dataset.n,on=s.referrals>=n;li.classList.toggle('on',on);li.classList.toggle('next',!on&&!nx&&(nx=1))});
   }
   function copyText(text){try{if(navigator.clipboard)return navigator.clipboard.writeText(text).catch(function(){})}catch(e){}return Promise.resolve()}
   var copyBtn=$('#copy');
